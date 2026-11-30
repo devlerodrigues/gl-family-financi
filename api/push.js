@@ -23,7 +23,8 @@ function familyNotices(data,fam,today,month){
  const cards=new Map();
  for(const x of cardRows){const k=x.card+'|'+x.statement_due;cards.set(k,(cards.get(k)||0)+Number(x.amount))}
  for(const x of payments){const k=x.card+'|'+x.statement_due;cards.set(k,(cards.get(k)||0)-Number(x.amount))}
- for(const [k,amount] of cards){const [card,due]=k.split('|');if(amount>0.01)addDue('card',k,'Fatura '+card,amount,due)}
+ const cardName=new Map(byFamily(data.card_names,fam).map(c=>[c.slug,c.name]));
+ for(const [k,amount] of cards){const [card,due]=k.split('|');if(amount>0.01)addDue('card',k,'Fatura '+(cardName.get(card)||card),amount,due)}
  const spent=new Map();
  for(const x of [...bills,...tx])if(x.due_date?.startsWith(month)){const c=x.category_label||'Outros';spent.set(c,(spent.get(c)||0)+Number(x.amount))}
  for(const x of cardRows)if(x.statement_due?.startsWith(month)){const c=x.category_label||'Outros';spent.set(c,(spent.get(c)||0)+Number(x.amount))}

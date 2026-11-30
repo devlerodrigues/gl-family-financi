@@ -165,7 +165,14 @@ export async function processFamilyText(db:any,wa:string,text:string):Promise<st
  if(draftError)throw draftError;
  let draft=drafts?.[0]||null;
  if(n==='cancelar'){if(draft)await db.from('family_wa_drafts').update({status:'cancelled'}).eq('id',draft.id);return 'Rascunho cancelado. Nenhum lançamento foi gravado.'}
- const [accountsRes,peopleRes,categoriesRes]=await Promise.all([db.from('financial_accounts').select('id,name').order('name'),db.from('family_user_profiles').select('id,display_name').order('display_name'),db.from('family_expense_categories').select('name').order('name')]);
+ const {data:fm,error:fmError}=await db.from('family_members').select('family_id').eq('user_id',user).maybeSingle();
+ if(fmError)throw fmError;
+ if(!fm)return 'Seu usuário não está em nenhuma família do GL Family. Peça um convite ao administrador.';
+ const fam=fm.family_id;
+ const {data:memberRows,error:memberRowsError}=await db.from('family_members').select('user_id').eq('family_id',fam);
+ if(memberRowsError)throw memberRowsError;
+ const memberIds=(memberRows||[]).map((x:any)=>x.user_id);
+ const [accountsRes,peopleRes,categoriesRes]=await Promise.all([db.from('financial_accounts').select('id,name').eq('family_id',fam).order('name'),db.from('family_user_profiles').select('id,display_name').in('id',memberIds).order('display_name'),db.from('family_expense_categories').select('name').eq('family_id',fam).order('name')]);
  if(accountsRes.error||peopleRes.error||categoriesRes.error)throw Error('Falha ao carregar contas e categorias');
  const accounts=accountsRes.data||[];const people=peopleRes.data||[];const custom=(categoriesRes.data||[]).map((x:any)=>x.name);
  if(!draft){

@@ -95,7 +95,7 @@ async function diagnosticSendTest(req:Request):Promise<Response>{
   const {data:identity,error:authError}=await db.auth.getUser(jwt);
   const user=identity?.user;
   if(authError||!user)return diagJson({error:'Sessão inválida.'},401);
-  const {data:member}=await db.from('family_user_profiles').select('id').eq('id',user.id).maybeSingle();
+  const {data:member}=await db.from('family_members').select('id:user_id').eq('user_id',user.id).maybeSingle();
   if(!member)return diagJson({error:'Usuário não autorizado.'},403);
   const {data:link,error:linkError}=await db.from('family_wa_links').select('wa_id').eq('user_id',user.id).maybeSingle();
   if(linkError||!link)return diagJson({error:'Vincule seu WhatsApp antes de testar o envio.'},409);
@@ -147,7 +147,7 @@ async function metaDiagnostic(req:Request,subscribe=false):Promise<Response>{
   const db=adminClient();
   const {data:identity,error:authError}=await db.auth.getUser(jwt);
   if(authError||!identity.user)return diagJson({error:'Sessão inválida. Entre novamente no aplicativo.'},401);
-  const {data:member,error:memberError}=await db.from('family_user_profiles').select('id,role').eq('id',identity.user.id).maybeSingle();
+  const {data:member,error:memberError}=await db.from('family_members').select('id:user_id,role').eq('user_id',identity.user.id).maybeSingle();
   if(memberError||!member)return diagJson({error:'Acesso não autorizado.'},403);
   if(subscribe&&member.role!=='admin')return diagJson({error:'Apenas um administrador pode atualizar a assinatura da Meta.'},403);
   const {data:linkCode}=await db.from('family_wa_link_codes').select('expires_at,used_at').eq('user_id',member.id).maybeSingle();

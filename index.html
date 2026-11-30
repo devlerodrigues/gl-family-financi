@@ -332,7 +332,7 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
  #dueInstallments .dueRow strong{font-size:17px}
  #dueInstallments .dueRow button{flex:0 0 auto}
 }
-#signup,#onboarding{max-width:480px;margin-left:auto;margin-right:auto;margin-top:8vh}.authSwitch{margin-top:14px;font-size:.9rem;opacity:.85}.linkBtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;width:auto;min-height:0;box-shadow:none;display:inline}
+#signup,#onboarding,#forgot,#setPassword{max-width:480px;margin-left:auto;margin-right:auto;margin-top:8vh}.authSwitch{margin-top:14px;font-size:.9rem;opacity:.85}.linkBtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;width:auto;min-height:0;box-shadow:none;display:inline}
 </style></head><body>
 <header><div><h1>GL Family</h1><small>Controle de gastos</small></div><div class="accountActions"><button id="openNotificationCenter" class="notificationBell" type="button" title="Central de notificações" aria-label="Abrir central de notificações" hidden>🔔<span id="notificationCount" class="notificationCount" hidden>0</span></button><button id="accountThemeToggle" type="button" aria-expanded="false" aria-controls="accountThemePanel" title="Temas da conta">⚙ Conta</button><button id="logout" hidden>Sair</button><div id="accountThemePanel" class="themePanel" hidden><strong>Aparência da conta</strong><p>Escolha um tema</p><div class="themeSwatches" role="group" aria-label="Tema de cores"><button type="button" class="themeSwatch" data-theme-choice="pop" aria-label="Pop Fintech" title="Pop Fintech"><span style="background:#0F172A"></span><span style="background:#FACC15"></span><span style="background:#EC4899"></span></button><button type="button" class="themeSwatch" data-theme-choice="corporate" aria-label="Corporate Trust" title="Corporate Trust"><span style="background:#F2F5F8"></span><span style="background:#0B1F3B"></span><span style="background:#2563EB"></span></button><button type="button" class="themeSwatch" data-theme-choice="premium" aria-label="Premium Wealth" title="Premium Wealth"><span style="background:#FAF7F1"></span><span style="background:#0E3B2E"></span><span style="background:#0D9488"></span></button></div><small id="selectedThemeLabel">Pop Fintech</small><div class="accountDivider"></div><button type="button" id="openAlertsPanel" class="usersMenuButton">🔔 Central de notificações <span>›</span></button><button type="button" id="openWaPanel" class="usersMenuButton">💬 Agente WhatsApp <span>›</span></button><button type="button" id="openUsersPanel" class="usersMenuButton">👥 Gerenciar usuários <span>›</span></button></div></div></header>
 <div id="alertsOverlay" class="payOverlay" hidden>
@@ -372,7 +372,9 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
   <label id="cardReconciliationNoteWrap" hidden>Descrição da diferença<input id="cardReconciliationNote" maxlength="240" placeholder="Ex.: compra ausente, estorno, tarifa ou ajuste"></label>
 </div>
 <form id="cardPayForm"><label>Valor efetivamente pago (R$)<input id="cardPayAmount" type="number" min="0.01" step="0.01" required></label><div class="payDetails">Juros e encargos: <strong id="cardPayInterest">R$ 0,00</strong><p class="foot">A quitação é registrada no GL Family e não duplica as compras. O aplicativo não realiza pagamentos no banco.</p></div><div class="payActions"><button type="button" id="cardPayCancel" style="background:#536e9d;color:white">Cancelar</button><button id="cardPayConfirm" type="submit">Confirmar pagamento</button></div></form></div></div><main>
-<section id="login" class="card"><h2>Entrar</h2><p>Acesse sua conta para registrar despesas.</p><form id="loginForm"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="submit">Entrar</button></form><p class="authSwitch">Ainda não tem conta? <button type="button" class="linkBtn" id="showSignup">Criar conta</button></p></section>
+<section id="login" class="card"><h2>Entrar</h2><p>Acesse sua conta para registrar despesas.</p><form id="loginForm"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="submit">Entrar</button></form><p class="authSwitch"><button type="button" class="linkBtn" id="showForgot">Esqueci minha senha</button></p><p class="authSwitch">Ainda não tem conta? <button type="button" class="linkBtn" id="showSignup">Criar conta</button></p></section>
+<section id="forgot" class="card" style="display:none"><h2>Recuperar senha</h2><p>Informe seu e-mail. Vamos enviar um link para você criar uma nova senha.</p><form id="forgotForm"><label>E-mail<input id="forgotEmail" type="email" autocomplete="email" required></label><button class="submit" id="forgotSubmit">Enviar link</button></form><p class="authSwitch">Lembrou a senha? <button type="button" class="linkBtn" id="forgotBack">Entrar</button></p></section>
+<section id="setPassword" class="card" style="display:none"><h2 id="setPasswordTitle">Defina sua senha</h2><p id="setPasswordText">Crie uma senha para entrar no GL Family pelo celular ou computador.</p><form id="setPasswordForm"><label>Nova senha<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirme a nova senha<input id="newPassword2" type="password" autocomplete="new-password" minlength="8" required></label><button class="submit" id="setPasswordSubmit">Salvar senha</button></form></section>
 <section id="signup" class="card" style="display:none"><h2>Criar conta</h2><p>Cadastre-se para começar a organizar as finanças da sua família.</p><form id="signupForm"><label>Seu nome<input id="signupName" autocomplete="name" minlength="2" maxlength="80" required></label><label>E-mail<input id="signupEmail" type="email" autocomplete="email" required></label><label>Senha<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirme a senha<input id="signupPassword2" type="password" autocomplete="new-password" minlength="8" required></label><button class="submit" id="signupSubmit">Criar conta</button></form><p class="authSwitch">Já tem conta? <button type="button" class="linkBtn" id="showLogin">Entrar</button></p></section>
 <section id="onboarding" class="card" style="display:none"><h2>Criar sua família</h2><p>Sua família é o espaço onde ficam os gastos, as contas e os cartões. Depois você pode convidar as outras pessoas da casa.</p><form id="onboardingForm"><label>Nome da família<input id="familyName" minlength="2" maxlength="80" placeholder="Ex.: Família Silva" required></label><label>Conta principal<input id="firstAccountName" minlength="1" maxlength="120" value="Conta corrente" required></label><label>Saldo inicial (R$)<input id="firstAccountBalance" type="number" step="0.01" value="0"></label><button class="submit" id="onboardingSubmit">Criar família</button></form><p class="authSwitch">Foi convidado por alguém? Peça para a pessoa reenviar o convite para o seu e-mail. <button type="button" class="linkBtn" id="onboardingLogout">Sair</button></p></section>
 <section id="app"><div class="layout"><aside class="sidebar" aria-label="Menu principal">
@@ -462,6 +464,9 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
 </main>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+const authLink=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));
+let passwordSetup=['invite','recovery'].includes(authLink.get('type'))?authLink.get('type'):null;
+const authLinkError=authLink.get('error_description');
 const db=createClient('https://touqchuigiibfnzaqqwo.supabase.co','sb_publishable_nhTL2Vq-ykAttPCR7lMJGw_vZHSZ2tz');
 const el=id=>document.getElementById(id);
 const notify=s=>el('notice').textContent=s;
@@ -1873,8 +1878,9 @@ el('readReceipt').addEventListener('click',async()=>{
 });
 async function showUser(user){
  restoreTheme(user);
- el('signup').style.display='none';el('onboarding').style.display='none';el('login').style.display=user?'none':'block';el('app').style.display=user?'block':'none';el('logout').hidden=!user;el('accountThemeToggle').hidden=!user;el('openNotificationCenter').hidden=!user;if(!user){notificationItems=[];el('notificationCount').hidden=true;}
+ el('signup').style.display='none';el('onboarding').style.display='none';el('forgot').style.display='none';el('setPassword').style.display='none';el('login').style.display=user?'none':'block';el('app').style.display=user?'block':'none';el('logout').hidden=!user;el('accountThemeToggle').hidden=!user;el('openNotificationCenter').hidden=!user;if(!user){notificationItems=[];el('notificationCount').hidden=true;}
  if(!user)return;
+ if(passwordSetup){el('app').style.display='none';el('setPassword').style.display='block';el('setPasswordTitle').textContent=passwordSetup==='invite'?'Bem-vindo! Defina sua senha':'Crie uma nova senha';el('setPasswordText').textContent=passwordSetup==='invite'?'Você foi convidado para o GL Family. Crie uma senha para entrar das próximas vezes.':'Digite a nova senha da sua conta.';return}
  const {data:hasFamily,error:familyError}=await db.rpc('is_family_user');
  if(familyError){notify('Não foi possível verificar sua família: '+familyError.message);return}
  if(!hasFamily){el('app').style.display='none';el('onboarding').style.display='block';const meta=user.user_metadata||{};if(!el('familyName').value&&meta.full_name)el('familyName').value='Família '+String(meta.full_name).trim().split(/\s+/).pop();return}
@@ -1921,6 +1927,24 @@ el('onboardingForm').addEventListener('submit',async e=>{
  }catch(err){notify(err.message||'Falha ao criar a família')}finally{button.disabled=false}
 });
 el('onboardingLogout').addEventListener('click',async()=>{await db.auth.signOut();await showUser(null);notify('')});
+el('showForgot').addEventListener('click',()=>{el('login').style.display='none';el('forgot').style.display='block';el('forgotEmail').value=el('email').value;notify('')});
+el('forgotBack').addEventListener('click',()=>{el('forgot').style.display='none';el('login').style.display='block';notify('')});
+el('forgotForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=el('forgotEmail').value.trim().toLowerCase();const button=el('forgotSubmit');button.disabled=true;notify('Enviando...');
+ try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)return notify(error.message);
+  el('forgot').style.display='none';el('login').style.display='block';el('email').value=email;
+  notify('Se este e-mail tiver conta no GL Family, você vai receber um link para criar uma nova senha.');
+ }catch(err){notify(err.message||'Falha ao enviar o link')}finally{button.disabled=false}
+});
+el('setPasswordForm').addEventListener('submit',async e=>{
+ e.preventDefault();const pass=el('newPassword').value;
+ if(pass.length<8)return notify('A senha precisa ter pelo menos 8 caracteres.');
+ if(pass!==el('newPassword2').value)return notify('As senhas não conferem.');
+ const button=el('setPasswordSubmit');button.disabled=true;notify('Salvando senha...');
+ try{const {data,error}=await db.auth.updateUser({password:pass});if(error)return notify(error.message);
+  passwordSetup=null;el('setPasswordForm').reset();await showUser(data.user);notify('Senha salva!');
+ }catch(err){notify(err.message||'Falha ao salvar a senha')}finally{button.disabled=false}
+});
 el('logout').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error)notify(error.message);else{await showUser(null);notify('')}});
 el('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();const amount=Number(el('amount').value);
@@ -1949,7 +1973,8 @@ el('expenseForm').addEventListener('submit',async e=>{
  e.target.reset();el('installmentsFields').hidden=true;el('date').value=localToday();notify(remaining?'Gasto salvo e '+remaining+' parcelas futuras previstas.':'Gasto registrado com sucesso.');await loadDashboard();switchView('dashboard')
 }catch(err){notify(err.message||'Falha ao salvar')}finally{button.disabled=false}
 });
-db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')showUser(null)});
+db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')showUser(null);if(event==='PASSWORD_RECOVERY'&&session?.user){passwordSetup='recovery';setTimeout(()=>showUser(session.user),0)}});
+if(authLinkError){passwordSetup=null;history.replaceState(null,'',location.pathname);setTimeout(()=>notify(/expired|invalid/i.test(authLinkError)?'Este link expirou ou já foi usado. Peça um novo convite ou use "Esqueci minha senha".':'Não foi possível validar o link: '+authLinkError),0)}
 try{const {data,error}=await db.auth.getSession();if(error)notify(error.message);else await showUser(data.session?.user||null)}catch(err){notify('Não foi possível iniciar: '+(err.message||'erro'))}
 
 // Keep mobile navigation out of the way while the on-screen keyboard is open.

@@ -332,6 +332,7 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
  #dueInstallments .dueRow strong{font-size:17px}
  #dueInstallments .dueRow button{flex:0 0 auto}
 }
+#signup,#onboarding{max-width:480px;margin-left:auto;margin-right:auto;margin-top:8vh}.authSwitch{margin-top:14px;font-size:.9rem;opacity:.85}.linkBtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;width:auto;min-height:0;box-shadow:none;display:inline}
 </style></head><body>
 <header><div><h1>GL Family</h1><small>Controle de gastos</small></div><div class="accountActions"><button id="openNotificationCenter" class="notificationBell" type="button" title="Central de notificações" aria-label="Abrir central de notificações" hidden>🔔<span id="notificationCount" class="notificationCount" hidden>0</span></button><button id="accountThemeToggle" type="button" aria-expanded="false" aria-controls="accountThemePanel" title="Temas da conta">⚙ Conta</button><button id="logout" hidden>Sair</button><div id="accountThemePanel" class="themePanel" hidden><strong>Aparência da conta</strong><p>Escolha um tema</p><div class="themeSwatches" role="group" aria-label="Tema de cores"><button type="button" class="themeSwatch" data-theme-choice="pop" aria-label="Pop Fintech" title="Pop Fintech"><span style="background:#0F172A"></span><span style="background:#FACC15"></span><span style="background:#EC4899"></span></button><button type="button" class="themeSwatch" data-theme-choice="corporate" aria-label="Corporate Trust" title="Corporate Trust"><span style="background:#F2F5F8"></span><span style="background:#0B1F3B"></span><span style="background:#2563EB"></span></button><button type="button" class="themeSwatch" data-theme-choice="premium" aria-label="Premium Wealth" title="Premium Wealth"><span style="background:#FAF7F1"></span><span style="background:#0E3B2E"></span><span style="background:#0D9488"></span></button></div><small id="selectedThemeLabel">Pop Fintech</small><div class="accountDivider"></div><button type="button" id="openAlertsPanel" class="usersMenuButton">🔔 Central de notificações <span>›</span></button><button type="button" id="openWaPanel" class="usersMenuButton">💬 Agente WhatsApp <span>›</span></button><button type="button" id="openUsersPanel" class="usersMenuButton">👥 Gerenciar usuários <span>›</span></button></div></div></header>
 <div id="alertsOverlay" class="payOverlay" hidden>
@@ -371,7 +372,9 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
   <label id="cardReconciliationNoteWrap" hidden>Descrição da diferença<input id="cardReconciliationNote" maxlength="240" placeholder="Ex.: compra ausente, estorno, tarifa ou ajuste"></label>
 </div>
 <form id="cardPayForm"><label>Valor efetivamente pago (R$)<input id="cardPayAmount" type="number" min="0.01" step="0.01" required></label><div class="payDetails">Juros e encargos: <strong id="cardPayInterest">R$ 0,00</strong><p class="foot">A quitação é registrada no GL Family e não duplica as compras. O aplicativo não realiza pagamentos no banco.</p></div><div class="payActions"><button type="button" id="cardPayCancel" style="background:#536e9d;color:white">Cancelar</button><button id="cardPayConfirm" type="submit">Confirmar pagamento</button></div></form></div></div><main>
-<section id="login" class="card"><h2>Entrar</h2><p>Acesse sua conta para registrar despesas.</p><form id="loginForm"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="submit">Entrar</button></form></section>
+<section id="login" class="card"><h2>Entrar</h2><p>Acesse sua conta para registrar despesas.</p><form id="loginForm"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="submit">Entrar</button></form><p class="authSwitch">Ainda não tem conta? <button type="button" class="linkBtn" id="showSignup">Criar conta</button></p></section>
+<section id="signup" class="card" style="display:none"><h2>Criar conta</h2><p>Cadastre-se para começar a organizar as finanças da sua família.</p><form id="signupForm"><label>Seu nome<input id="signupName" autocomplete="name" minlength="2" maxlength="80" required></label><label>E-mail<input id="signupEmail" type="email" autocomplete="email" required></label><label>Senha<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirme a senha<input id="signupPassword2" type="password" autocomplete="new-password" minlength="8" required></label><button class="submit" id="signupSubmit">Criar conta</button></form><p class="authSwitch">Já tem conta? <button type="button" class="linkBtn" id="showLogin">Entrar</button></p></section>
+<section id="onboarding" class="card" style="display:none"><h2>Criar sua família</h2><p>Sua família é o espaço onde ficam os gastos, as contas e os cartões. Depois você pode convidar as outras pessoas da casa.</p><form id="onboardingForm"><label>Nome da família<input id="familyName" minlength="2" maxlength="80" placeholder="Ex.: Família Silva" required></label><label>Conta principal<input id="firstAccountName" minlength="1" maxlength="120" value="Conta corrente" required></label><label>Saldo inicial (R$)<input id="firstAccountBalance" type="number" step="0.01" value="0"></label><button class="submit" id="onboardingSubmit">Criar família</button></form><p class="authSwitch">Foi convidado por alguém? Peça para a pessoa reenviar o convite para o seu e-mail. <button type="button" class="linkBtn" id="onboardingLogout">Sair</button></p></section>
 <section id="app"><div class="layout"><aside class="sidebar" aria-label="Menu principal">
 <button class="navbtn active" id="navDashboard" type="button"><span class="navIcon" aria-hidden="true">▦</span><span class="navLabel">Dashboard</span></button>
 <button class="navbtn" id="navLaunch" type="button"><span class="navIcon" aria-hidden="true">＋</span><span class="navLabel">Novo gasto</span></button>
@@ -1870,8 +1873,11 @@ el('readReceipt').addEventListener('click',async()=>{
 });
 async function showUser(user){
  restoreTheme(user);
- el('login').style.display=user?'none':'block';el('app').style.display=user?'block':'none';el('logout').hidden=!user;el('accountThemeToggle').hidden=!user;el('openNotificationCenter').hidden=!user;if(!user){notificationItems=[];el('notificationCount').hidden=true;}
+ el('signup').style.display='none';el('onboarding').style.display='none';el('login').style.display=user?'none':'block';el('app').style.display=user?'block':'none';el('logout').hidden=!user;el('accountThemeToggle').hidden=!user;el('openNotificationCenter').hidden=!user;if(!user){notificationItems=[];el('notificationCount').hidden=true;}
  if(!user)return;
+ const {data:hasFamily,error:familyError}=await db.rpc('is_family_user');
+ if(familyError){notify('Não foi possível verificar sua família: '+familyError.message);return}
+ if(!hasFamily){el('app').style.display='none';el('onboarding').style.display='block';const meta=user.user_metadata||{};if(!el('familyName').value&&meta.full_name)el('familyName').value='Família '+String(meta.full_name).trim().split(/\s+/).pop();return}
  await loadFamilyProfiles();
  await loadCustomExpenseCategories();
  const {data,error}=await db.from('financial_accounts').select('id,name').order('created_at').limit(1);
@@ -1883,6 +1889,38 @@ el('loginForm').addEventListener('submit',async e=>{
  const button=e.target.querySelector('button');button.disabled=true;
  try{const {data,error}=await db.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});if(error)notify(error.message);else {await showUser(data.user);notify('')}}catch(err){notify(err.message||'Falha no login')}finally{button.disabled=false}
 });
+el('showSignup').addEventListener('click',()=>{el('login').style.display='none';el('signup').style.display='block';notify('')});
+el('showLogin').addEventListener('click',()=>{el('signup').style.display='none';el('login').style.display='block';notify('')});
+el('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=el('signupName').value.trim(),email=el('signupEmail').value.trim().toLowerCase(),pass=el('signupPassword').value;
+ if(name.length<2)return notify('Informe seu nome.');
+ if(pass.length<8)return notify('A senha precisa ter pelo menos 8 caracteres.');
+ if(pass!==el('signupPassword2').value)return notify('As senhas não conferem.');
+ const button=el('signupSubmit');button.disabled=true;notify('Criando conta...');
+ try{
+  const {data,error}=await db.auth.signUp({email,password:pass,options:{data:{full_name:name},emailRedirectTo:location.origin}});
+  if(error)return notify(error.message);
+  if(data.session){await showUser(data.user);notify('');return}
+  el('signupForm').reset();el('signup').style.display='none';el('login').style.display='block';el('email').value=email;
+  notify('Conta criada! Enviamos um link de confirmação para '+email+'. Confirme o e-mail e depois entre aqui.');
+ }catch(err){notify(err.message||'Falha ao criar conta')}finally{button.disabled=false}
+});
+el('onboardingForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=el('familyName').value.trim(),account=el('firstAccountName').value.trim(),balance=Number(el('firstAccountBalance').value||0);
+ if(name.length<2)return notify('Informe o nome da família.');
+ if(!account)return notify('Informe o nome da conta principal.');
+ if(!Number.isFinite(balance))return notify('Saldo inicial inválido.');
+ const button=el('onboardingSubmit');button.disabled=true;notify('Criando sua família...');
+ try{
+  const {error}=await db.rpc('family_create',{p_name:name});
+  if(error&&!/já participa/i.test(error.message))return notify('Não foi possível criar a família: '+error.message);
+  const {data:{user}}=await db.auth.getUser();
+  const {data:existing}=await db.from('financial_accounts').select('id').limit(1);
+  if(!existing?.length){const {error:accError}=await db.from('financial_accounts').insert({name:account,kind:'checking',opening_balance:Math.round(balance*100)/100});if(accError)return notify('Família criada, mas a conta não foi salva: '+accError.message)}
+  await showUser(user);notify('Família criada! Bem-vindo ao GL Family.');
+ }catch(err){notify(err.message||'Falha ao criar a família')}finally{button.disabled=false}
+});
+el('onboardingLogout').addEventListener('click',async()=>{await db.auth.signOut();await showUser(null);notify('')});
 el('logout').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error)notify(error.message);else{await showUser(null);notify('')}});
 el('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();const amount=Number(el('amount').value);

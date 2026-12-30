@@ -308,6 +308,18 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
 .cardInvoiceDetails{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
 .cardInvoiceRow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
 .cardInvoiceRow:last-child{border-bottom:0}
+.reviewItem{border:1px solid var(--border);border-left:4px solid var(--border);border-radius:10px;background:var(--card);padding:12px;margin-top:10px}
+.reviewItem.isLow{border-color:#EA8A0B}.reviewItem.isLow .reviewHint{font-weight:700;color:var(--text)}
+.reviewItem.isOff .reviewTop span,.reviewItem.isOff .reviewTop strong{opacity:.6}
+.reviewTop{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;font-weight:650;color:var(--text)}
+.reviewTop span{flex:1;min-width:0;overflow-wrap:anywhere}.reviewTop strong{white-space:nowrap}
+.reviewTop input,.reviewCheck input{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--gold)}
+.reviewItem label:not(.reviewTop){margin-top:10px;font-size:12px}.reviewItem select,.reviewItem input:not([type=checkbox]){padding:10px;margin-top:4px}
+.reviewCheck{display:flex;align-items:center;gap:8px}.reviewCheck[hidden]{display:none}
+.reviewWarning{margin:8px 0 0;font-size:13px;color:var(--text);font-weight:600}
+.reviewHint{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.reviewItem summary{cursor:pointer;margin-top:8px;padding:6px 0;font-size:12px;color:var(--muted)}
+.reviewSubmit{width:100%;margin-top:14px}
 .cardInvoiceRow span{min-width:0;overflow-wrap:anywhere}
 .cardInvoiceRow strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 .cardInvoiceGroup{margin-top:20px}
@@ -364,9 +376,9 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
 <div id="newCategoryOverlay" class="payOverlay" hidden><div class="payModal" role="dialog" aria-modal="true" aria-labelledby="newCategoryTitle"><h2 id="newCategoryTitle">Adicionar categoria</h2><p>Crie uma categoria para usar nos próximos lançamentos.</p><form id="newCategoryForm"><label>Nome da categoria<input id="newCategoryName" maxlength="60" minlength="2" placeholder="Ex.: Pets, Viagens, Presentes" required></label><div class="payActions"><button type="button" id="cancelNewCategory" style="background:#536e9d;color:white">Cancelar</button><button type="submit" id="saveNewCategory">Adicionar</button></div></form></div></div><div id="payOverlay" class="payOverlay" hidden><div class="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle"><h2 id="payTitle">Quitar parcela</h2><p id="payDescription"></p><div id="payDetails" class="payDetails"></div><form id="payForm"><label>Valor efetivamente pago (R$)<input id="payAmount" type="number" step="0.01" min="0.01" required></label><label>Forma de pagamento<select id="payMethod" required><option value="">Selecione como pagou</option><option value="pix">Pix</option><option value="transferencia">Transferência bancária</option><option value="boleto">Boleto bancário</option><option value="debito">Cartão de débito</option><option value="dinheiro">Dinheiro</option><option value="outros">Outros</option></select></label><label>Categoria<select id="payCategory" required><option value="">Selecione</option><option>Supermercado</option><option>Alimentação</option><option>Moradia</option><option>Contas da casa</option><option>Transporte</option><option>Veículo</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Assinaturas</option><option>Compras</option><option>Outros</option></select></label><div class="payDetails">Juros e encargos: <strong id="payInterest">R$ 0,00</strong><p class="foot">A quitação entra no dashboard e no histórico como gasto realizado hoje.</p></div><div class="payActions"><button type="button" id="cancelPay" style="background:#536e9d;color:white">Cancelar</button><button type="submit" id="confirmPay">Confirmar quitação</button></div></form></div></div><div id="cardPayOverlay" class="payOverlay" hidden><div class="payModal" role="dialog" aria-modal="true" aria-labelledby="cardPayTitle"><h2 id="cardPayTitle">Pagar fatura</h2><p id="cardPayDescription"></p><div class="payDetails" id="cardPayDetails"></div>
 <div class="payDetails" style="margin-top:12px">
   <strong>Conferência da fatura</strong>
-  <p class="foot">Use a fatura bancária para conferir compras com IA. Compras ausentes são registradas diretamente no cartão. Para marcar a fatura como paga, confirme o valor abaixo; não é preciso enviar o arquivo uma segunda vez.</p>
+  <p class="foot">Envie a fatura do banco: a IA compara com os seus lançamentos e já sugere a categoria do que falta. Você revisa e lança tudo de uma vez. Para marcar a fatura como paga, confirme o valor abaixo; não é preciso enviar o arquivo uma segunda vez.</p>
   <label>Fatura para conferência com IA (opcional ao pagar)<input type="file" id="cardStatementFile" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
-  <button type="button" id="cardStatementAiButton" class="planSecondary" style="width:100%;margin-top:10px">Analisar fatura com IA</button>
+  <button type="button" id="cardStatementAiButton" class="planSecondary" style="width:100%;margin-top:10px">Analisar novamente</button>
   <div id="cardStatementAiReport" class="payDetails" hidden aria-live="polite"></div>
   <label>Total da fatura no banco (R$)<input type="number" id="cardStatementTotal" step="0.01" min="0.01" placeholder="Valor total impresso na fatura"></label>
   <div id="cardStatementComparison" class="payDetails" aria-live="polite">Envie a fatura e informe seu total para conferir.</div>
@@ -465,6 +477,7 @@ html[data-theme="premium"] .metric strong{color:#0D9488}
 </main>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import {buildHistory,reviewStatement,rowsToInsert} from './fatura.js';
 const authLink=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));
 let passwordSetup=['invite','recovery'].includes(authLink.get('type'))?authLink.get('type'):null;
 const authLinkError=authLink.get('error_description');
@@ -1077,9 +1090,101 @@ function addReportSection(parent,title,rows){
  const value=document.createElement('strong');value.textContent=money(Number(row.amount));item.append(name,value);parent.append(item)}
  if(rows.length>25){const p=document.createElement('p');p.className='foot';p.textContent='Mais '+(rows.length-25)+' itens. Revise a fatura original.';parent.append(p)}
 }
+function expenseCategoryNames(){return [...el('category').options].map(o=>o.value).filter(Boolean)}
+function reviewField(text,control){const label=document.createElement('label');label.textContent=text;label.append(control);return label}
+function reviewSelect(options,value){const select=document.createElement('select');for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}select.value=value;return select}
+const reviewLevelLabel={alta:'Confiança alta',media:'Confiança média',baixa:'Confirme a categoria'};
+/* Itens da fatura que faltam no app, já classificados. Só grava ao tocar em Lançar. */
+async function renderStatementReview(report,p,data,statementCharges){
+ const bankOnly=data.bank_only||[];if(!bankOnly.length)return;
+ const since=new Date(Date.now()-540*86400000).toISOString().slice(0,10);
+ const {data:past,error}=await db.from('transactions').select('description,amount,due_date,category_label,installment_group,family_member_id').eq('kind','expense').gte('due_date',since).order('due_date',{ascending:false}).limit(1000);
+ if(activeCardPayment!==p)return;
+ const transactions=error?[]:past||[];
+ // A lista de não pareados vem limitada; se estiver cheia, compara com todos por segurança.
+ const appOnly=data.app_only||[],unmatched=appOnly.length>=80?statementCharges:appOnly.map(x=>statementCharges[x.index]||x);
+ const categories=expenseCategoryNames();
+ const {items,credits,payments}=reviewStatement({bankOnly,unmatched,otherCharges:cardCharges.filter(x=>x.card===p.card&&x.statement_due!==p.due),transactions,history:buildHistory([...cardCharges].reverse(),transactions),categories,due:p.due,config:cardInfo[p.card],today:localToday()});
+ const box=document.createElement('div');box.className='statementReview';report.append(box);
+ const add=(tag,text,cls,parent=box)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n};
+ if(items.length){
+  const wrongStatement=!!data.bank_due&&Math.abs(Date.parse(data.bank_due)-Date.parse(p.due))>7*86400000;
+  if(wrongStatement)for(const x of items)x.selected=false;
+  const doubtful=items.filter(x=>x.warning).length,missing=items.length-doubtful;
+  add('h4','Faltam no aplicativo: '+missing+(missing===1?' compra':' compras')+(doubtful?' · '+doubtful+' para você conferir':''));
+  if(wrongStatement)add('p','O arquivo parece ser de outra fatura (vence em '+billBrazilDate(data.bank_due)+'). Por segurança, nada foi marcado.','planAlert urgent');
+  add('p','Já sugeri a categoria de cada uma. Corrija o que precisar e lance todas juntas. As desmarcadas não serão lançadas.','foot');
+  if(error)add('p','Não consegui ler os gastos fora do cartão; as sugestões usam só as compras de cartão.','foot');
+  const submit=document.createElement('button');submit.type='button';submit.className='reviewSubmit';let headed=false;
+  const refresh=()=>{const chosen=items.filter(x=>x.selected);submit.disabled=!chosen.length;submit.textContent=chosen.length?'Lançar '+chosen.length+(chosen.length===1?' compra':' compras')+' · '+money(chosen.reduce((s,x)=>s+x.amount,0)):'Marque o que deseja lançar'};
+  for(const x of items){
+   if(x.warning&&!headed){headed=true;add('h4','Podem já estar lançadas ou ter sido estornadas')}
+   const card=document.createElement('article');card.className='reviewItem';box.append(card);
+   const paint=()=>{card.classList.toggle('isLow',x.level==='baixa');card.classList.toggle('isOff',!x.selected)};
+   const top=document.createElement('label');top.className='reviewTop';card.append(top);
+   const check=document.createElement('input');check.type='checkbox';check.checked=x.selected;check.onchange=()=>{x.selected=check.checked;paint();refresh()};
+   top.append(check);const title=add('span',x.description+(x.total>1?' · '+x.number+'/'+x.total:''),'',top);add('strong',money(x.amount),'',top);
+   if(x.warning)add('p','⚠ '+x.warning+'.','reviewWarning',card);
+   const category=reviewSelect(categories.map(c=>[c,c]),x.category);
+   card.append(reviewField('Categoria',category));
+   const hint=add('small',reviewLevelLabel[x.level]+' · '+x.reason,'reviewHint',card);
+   category.onchange=()=>{x.category=category.value;x.level='alta';hint.textContent='Escolhida por você';paint()};
+   const more=document.createElement('details');card.append(more);
+   const summary=add('summary','','',more);
+   const describe=()=>{title.textContent=x.description+(x.total>1?' · '+x.number+'/'+x.total:'');summary.textContent='Compra em '+billBrazilDate(x.date)+(x.dateGuessed?' (data estimada)':'')+(x.total>x.number?(x.future?' · lança também as parcelas '+(x.number+1)+' a '+x.total:' · só esta parcela'):'')+' · editar'};
+   const name=document.createElement('input');name.maxLength=200;name.value=x.description;name.oninput=()=>{x.description=name.value.trim();describe()};more.append(reviewField('Descrição',name));
+   const date=document.createElement('input');date.type='date';date.value=x.date;date.max=localToday();date.onchange=()=>{x.date=date.value;x.dateGuessed=false;describe()};more.append(reviewField('Data da compra',date));
+   const grid=document.createElement('div');grid.className='gridFilters';more.append(grid);
+   const futureLabel=document.createElement('label');futureLabel.className='reviewCheck';const future=document.createElement('input');future.type='checkbox';future.checked=x.future;future.onchange=()=>{x.future=future.checked;describe()};
+   futureLabel.append(future,'Lançar também as próximas parcelas');
+   const part=(text,key)=>{const input=document.createElement('input');input.type='number';input.min='1';input.max='120';input.value=x[key];input.oninput=()=>{x[key]=Number(input.value);futureLabel.hidden=!(x.total>x.number);if(!futureLabel.hidden&&!x.future){x.future=true;future.checked=true}describe()};grid.append(reviewField(text,input))};
+   part('Parcela atual','number');part('Total de parcelas','total');futureLabel.hidden=!(x.total>x.number);more.append(futureLabel);
+   if(familyProfiles.length>1){const person=reviewSelect([['','Quem está lançando'],...familyProfiles.map(f=>[f.id,f.display_name])],familyProfiles.some(f=>f.id===x.person)?x.person:'');x.person=person.value||null;person.onchange=()=>{x.person=person.value||null};more.append(reviewField('Pessoa',person))}
+   else x.person=null;
+   describe();paint();
+  }
+  box.append(submit);refresh();
+  submit.onclick=()=>launchReviewed(items.filter(x=>x.selected),p,submit,box);
+ }
+ const hidden=(data.flagged||0)-bankOnly.length-appOnly.length;
+ if(hidden>0)add('p','Há mais '+hidden+' item(ns) além dos mostrados. Lance estes e toque em Analisar novamente para ver o restante.','planAlert');
+ if(credits.length){addReportSection(box,'Estornos e créditos (não viram despesa)',credits)}
+ if(payments.length){addReportSection(box,'Pagamentos da fatura (ignorados)',payments)}
+}
+async function launchReviewed(chosen,p,button,box){
+ if(activeCardPayment!==p||!chosen.length)return;
+ const bad=chosen.find(x=>x.description.length<2||!x.category||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||x.date>localToday()||!Number.isInteger(x.number)||!Number.isInteger(x.total)||x.number<1||x.number>x.total||x.total>120);
+ if(bad)return alert('Confira descrição, categoria, data e parcelas de "'+(bad.description||'item sem descrição')+'".');
+ const known=new Set(cardCharges.map(x=>x.id));
+ const build=()=>rowsToInsert(chosen,{card:p.card,due:p.due,existing:cardCharges.filter(x=>x.card===p.card),paidDues:new Set(cardPayments.filter(x=>x.card===p.card).map(x=>x.statement_due)),newId:()=>crypto.randomUUID()});
+ button.disabled=true;
+ try{
+  // Relê o banco: outra pessoa da família (ou um envio anterior) pode ter lançado neste meio-tempo.
+  if(!await loadCards())throw Error('sem conexão para conferir duplicidade');
+  if(activeCardPayment!==p)return;
+  if(cardPayments.some(x=>x.card===p.card&&x.statement_due===p.due))throw Error('esta fatura já foi paga');
+  const fresh=cardCharges.filter(x=>x.card===p.card&&x.statement_due===p.due&&!known.has(x.id));
+  if(fresh.some(c=>chosen.some(x=>cents(c.amount)===cents(x.amount))))throw Error('esta fatura recebeu novos lançamentos enquanto você revisava. Toque em Analisar novamente');
+  const {rows}=build(),later=rows.length-chosen.length;
+  if(!confirm('Lançar '+chosen.length+(chosen.length===1?' compra':' compras')+' ('+money(chosen.reduce((s,x)=>s+x.amount,0))+') na fatura '+cardLabel(p.card)+' de '+billBrazilDate(p.due)+'?'+(later>0?' Também serão criadas '+later+' parcela(s) nas próximas faturas.':''))){button.disabled=false;return}
+  const {error}=await db.from('family_card_charges').insert(rows,{defaultToNull:false});
+  if(error)throw error;
+  box.replaceChildren();const done=document.createElement('p');done.className='planAlert';done.textContent='✓ '+chosen.length+(chosen.length===1?' compra lançada':' compras lançadas')+(later>0?' e '+later+' parcela(s) futura(s) prevista(s)':'')+'.';box.append(done);done.scrollIntoView({block:'center'});
+  notify(done.textContent);
+  if(!await loadCards()){notify('Compras lançadas, mas a tela não atualizou. Recarregue a página.');return}
+  if(activeCardPayment===p){
+   p.total=Math.round(cardCharges.filter(x=>x.card===p.card&&x.statement_due===p.due).reduce((sum,x)=>sum+Number(x.amount),0)*100)/100;
+   el('cardPayDetails').textContent='Vencimento: '+p.due+' · Valor registrado atualizado: '+money(p.total)+' · Pagamento: hoje';
+   updateCardStatementComparison();
+  }
+  if(!el('dashboard').hidden)await loadDashboard();
+  if(!el('billsPage').hidden)await loadBillPage();
+ }catch(err){alert('Não foi possível lançar: '+(err.message||'erro')+'.');button.disabled=false}
+}
 el('cardStatementFile').addEventListener('change',()=>{
  aiStatementResult=null;el('cardStatementAiReport').hidden=true;
  el('cardStatementAiReport').replaceChildren();
+ if(el('cardStatementFile').files?.length)el('cardStatementAiButton').click();
 });
 el('cardStatementAiButton').addEventListener('click',async()=>{
  const p=activeCardPayment;if(!p)return;
@@ -1087,11 +1192,12 @@ el('cardStatementAiButton').addEventListener('click',async()=>{
  if(!file){notify('Anexe a fatura uma vez para a IA conferir.');return}
  if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type)){notify('Use PDF, JPEG, PNG ou WebP.');return}
  const btn=el('cardStatementAiButton'),report=el('cardStatementAiReport');
- btn.disabled=true;btn.textContent='IA analisando lançamentos...';report.hidden=false;report.textContent='Lendo fatura e comparando compras. Nenhuma alteração será gravada automaticamente.';
+ btn.disabled=true;el('cardStatementFile').disabled=true;btn.textContent='IA analisando lançamentos...';report.hidden=false;report.textContent='Lendo fatura e comparando compras. Nenhuma alteração será gravada automaticamente.';
  try{
   const fileData=await statementAsDataURL(file);
-  const charges=cardCharges.filter(x=>x.card===p.card&&x.statement_due===p.due).map(x=>({description:x.description,amount:Number(x.amount),purchase_date:x.purchase_date}));
-  const {data,error}=await db.functions.invoke('analyze-card-statement',{body:{file:fileData,card:p.card,due:p.due,charges}});
+  const statementCharges=cardCharges.filter(x=>x.card===p.card&&x.statement_due===p.due);
+  const charges=statementCharges.map(x=>({description:x.description,amount:Number(x.amount),purchase_date:x.purchase_date}));
+  const {data,error}=await db.functions.invoke('analyze-card-statement',{body:{file:fileData,card:p.card,due:p.due,charges,categories:expenseCategoryNames()}});
   if(error||data?.error)throw Error(data?.error||error?.message||'Falha na análise');
   if(!activeCardPayment||activeCardPayment.card!==p.card||activeCardPayment.due!==p.due)return;
   aiStatementResult=data;report.replaceChildren();
@@ -1108,56 +1214,18 @@ el('cardStatementAiButton').addEventListener('click',async()=>{
   report.append(warn);
   if(data.bank_due&&data.bank_due!==p.due){const w=document.createElement('p');w.className='foot';w.textContent='Atenção: vencimento identificado '+data.bank_due+' difere do vencimento cadastrado '+p.due+'.';report.append(w)}
   if(data.warning){const w=document.createElement('p');w.className='foot';w.textContent=data.warning;report.append(w)}
-  const pendingBank=(data.bank_only||[]).filter(x=>Number(x.amount)>0);
-if(pendingBank.length){
- const head=document.createElement('h4');head.textContent='Compras do banco que faltam no aplicativo';head.style.margin='12px 0 8px';report.append(head);
- const tip=document.createElement('p');tip.className='foot';tip.textContent='Toque em Registrar, informe o que foi gasto e confirme. O gasto entra diretamente nesta fatura, sem criar uma conta a pagar.';report.append(tip);
- for(const item of pendingBank.slice(0,50)){
-  const row=document.createElement('div');row.className='cardInvoiceRow';row.style.alignItems='center';row.style.flexWrap='wrap';
-  const description=document.createElement('span');description.textContent=(item.description||'Compra não identificada')+' · '+money(Number(item.amount));
-  const button=document.createElement('button');button.type='button';button.textContent='Registrar';button.className='planSecondary';button.style.minHeight='36px';button.style.whiteSpace='nowrap';button.style.flexShrink='0';
-  button.onclick=async()=>{
-   if(!activeCardPayment||activeCardPayment.card!==p.card||activeCardPayment.due!==p.due)return;
-   const amount=Number(item.amount);
-   if(!Number.isFinite(amount)||amount<=0)return notify('Confira o valor do lançamento.');
-   const name=prompt('O que foi gasto? Descreva esta compra:',String(item.description||'').trim());
-   if(name===null)return;
-   const description=name.trim();
-   if(description.length<2)return notify('Informe uma descrição válida do gasto.');
-   if(!confirm('Registrar '+money(amount)+' em '+p.card.toUpperCase()+' na fatura '+p.due+'? Não será criada uma conta a pagar.'))return;
-   button.disabled=true;
-   try{
-    const date= /^\d{4}-\d{2}-\d{2}$/.test(item.date||'')?item.date:localToday();
-    const {error}=await db.from('family_card_charges').insert({card:p.card,description:description.slice(0,200),category_label:'Outros',amount,purchase_date:date,installment_number:1,installment_total:1,statement_due:p.due});
-    if(error)throw error;
-    const ok=await loadCards();if(!ok)throw Error('Compra salva, mas não foi possível atualizar a tela.');
-    const nextTotal=cardCharges.filter(x=>x.card===p.card&&x.statement_due===p.due).reduce((sum,x)=>sum+Number(x.amount),0);
-    p.total=Math.round(nextTotal*100)/100;
-    el('cardPayDetails').textContent='Vencimento: '+p.due+' · Valor registrado atualizado: '+money(p.total)+' · Pagamento: hoje';
-    updateCardStatementComparison();
-    row.remove();
-    if(!el('dashboard').hidden)await loadDashboard();
-    if(!el('billsPage').hidden)await loadBillPage();
-    closeCardPayment();
-    notify('Gasto registrado em '+(cardInfo[p.card]?.label||p.card)+' · '+money(amount)+'. Total da fatura atualizado. Conferência encerrada.');
-   }catch(err){notify('Não foi possível registrar a compra: '+(err.message||'erro'));button.disabled=false}
-  };
-  row.append(description,button);report.append(row);
- }
-}
-const negativeBank=(data.bank_only||[]).filter(x=>Number(x.amount)<=0);
-if(negativeBank.length)addReportSection(report,'Estornos e créditos para revisão',negativeBank);
+  await renderStatementReview(report,p,data,statementCharges);
   addReportSection(report,'No GL Family, mas sem correspondência na fatura',data.app_only||[]);
   if(data.bank_total!=null&&Math.abs(Number(data.bank_total)-Number(data.bank_lines_sum))>0.01){
    const w=document.createElement('p');w.className='foot';w.textContent='O total das linhas extraídas não fecha com o total do banco. Pode haver tarifas, créditos ou lançamentos não lidos.';report.append(w)
   }
   if(data.flagged===0&&data.complete&&data.bank_total!=null&&Math.abs(Number(data.bank_total)-Number(data.app_total))<0.01){notify('IA concluiu a conferência sem divergências aparentes. Confira antes de pagar.')}
-  else notify('IA concluiu a análise e sinalizou itens para revisão. Nenhuma compra foi criada automaticamente.');
+  else notify('Análise concluída. Revise os itens sugeridos; nada foi lançado ainda.');
   if(data.flagged>0&&!el('cardReconciliationNote').value){
    el('cardReconciliationNote').value='Divergências sinalizadas pela IA; revisar itens não pareados.';
   }
  }catch(err){report.textContent='Não foi possível analisar automaticamente: '+(err?.message||'erro')+'. Confira os valores manualmente.';notify('Análise de IA indisponível. Conferência manual continua disponível.')}
- finally{btn.disabled=false;btn.textContent='Analisar fatura com IA'}
+ finally{btn.disabled=false;btn.textContent='Analisar novamente';el('cardStatementFile').disabled=false}
 });
 function openCardPayment(card,due,total,count){
  activeCardPayment={card,due,total};
